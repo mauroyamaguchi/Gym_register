@@ -22,8 +22,34 @@
             </div>
         </div>
     </form>
+    <div class="summary-section">
+        <h3>Sumário</h3>
+        <div class="summary-grid">
+            <div class="summary-card">
+                <span class="summary-number">{{ total_kg }}</span>
+                <span class="summary-label">KG Levantados</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-number">{{ total_duracao }}</span>
+                <span class="summary-label">Minutos Correndo</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-number">{{ total_distancia }}</span>
+                <span class="summary-label">KM Percorridos</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-number">{{ total_calorias }}</span>
+                <span class="summary-label">Calorias</span>
+            </div>
+            <div class="summary-card">
+                <span class="summary-number">{{ velocidade_media }}</span>
+                <span class="summary-label">Vel. Média (km/h)</span>
+            </div>
+        </div>
+    </div>
     
     {% if workouts %}
+    
     <table class="table">
         <thead>
             <tr>
@@ -83,4 +109,11 @@
         <a href="{{ url_for('index') }}" class="btn btn-secondary">Voltar</a>
     </div>
 </div>
+<style>
+.summary-section { margin-bottom: 1.5rem; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.summary-card { background: var(--white); padding: 1rem; border-radius: 0.5rem; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.summary-number { display: block; font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+.summary-label { font-size: 0.75rem; color: var(--gray); }
+</style>
 {% endblock %}

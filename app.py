@@ -82,7 +82,36 @@ def historico():
     
     workouts = query.order_by(Workout.data.desc(), Workout.created_at.desc()).all()
     
-    return render_template('historico.html', workouts=workouts)
+    total_kg = 0
+    total_duracao = 0
+    total_distancia = 0
+    total_calorias = 0
+    velocidades = []
+    
+    for w in workouts:
+        if w.tipo == 'exercicio':
+            for s in w.series:
+                if s.peso and s.repeticoes:
+                    total_kg += s.peso * s.repeticoes
+        else:
+            if w.duracao_minutos:
+                total_duracao += w.duracao_minutos
+            if w.distancia_km:
+                total_distancia += w.distancia_km
+            if w.calorias:
+                total_calorias += w.calorias
+            if w.velocidade_kmh:
+                velocidades.append(w.velocidade_kmh)
+    
+    velocidade_media = sum(velocidades) / len(velocidades) if velocidades else 0
+    
+    return render_template('historico.html', 
+                         workouts=workouts,
+                         total_kg=round(total_kg, 1),
+                         total_duracao=round(total_duracao, 1),
+                         total_distancia=round(total_distancia, 2),
+                         total_calorias=total_calorias,
+                         velocidade_media=round(velocidade_media, 1))
 
 @app.route('/excluir/<int:id>')
 def excluir(id):
