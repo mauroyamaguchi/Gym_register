@@ -91,5 +91,53 @@ def excluir(id):
     db.session.commit()
     return redirect(url_for('historico'))
 
+@app.route('/editar/<int:id>', methods=['GET', 'POST'])
+def editar(id):
+    workout = Workout.query.get_or_404(id)
+    
+    if request.method == 'POST':
+        workout.data = datetime.strptime(request.form.get('data'), '%Y-%m-%d').date()
+        workout.tipo = request.form.get('tipo')
+        
+        if workout.tipo == 'exercicio':
+            workout.nome_exercicio = request.form.get('nome_exercicio')
+            workout.realizado = True if request.form.get('realizado') else False
+            workout.duracao_minutos = None
+            workout.distancia_km = None
+            workout.calorias = None
+            workout.velocidade_kmh = None
+            
+            for serie in workout.series:
+                db.session.delete(serie)
+            
+            num_series = int(request.form.get('num_series', 1))
+            for i in range(1, num_series + 1):
+                reps = request.form.get(f'reps_serie_{i}')
+                peso = request.form.get(f'peso_serie_{i}')
+                
+                serie = WorkoutSeries(
+                    workout_id=workout.id,
+                    serie_numero=i,
+                    repeticoes=int(reps) if reps else None,
+                    peso=float(peso) if peso else None
+                )
+                db.session.add(serie)
+        else:
+            workout.nome_exercicio = 'Esteira'
+            workout.realizado = False
+            workout.duracao_minutos = float(request.form.get('duracao', 0)) if request.form.get('duracao') else None
+            workout.distancia_km = float(request.form.get('distancia', 0)) if request.form.get('distancia') else None
+            workout.calorias = int(request.form.get('calorias', 0)) if request.form.get('calorias') else None
+            workout.velocidade_kmh = float(request.form.get('velocidade', 0)) if request.form.get('velocidade') else None
+            
+            for serie in workout.series:
+                db.session.delete(serie)
+        
+        db.session.commit()
+        return redirect(url_for('historico'))
+    
+    series_dict = [{'serie_numero': s.serie_numero, 'repeticoes': s.repeticoes, 'peso': s.peso} for s in workout.series]
+    return render_template('editar.html', workout=workout, series_dict=series_dict)
+
 if __name__ == '__main__':
     app.run(debug=True)

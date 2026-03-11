@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="form-page">
+    <h2>Editar Treino</h2>
+    
+    <form method="POST" class="workout-form">
+        <div class="form-group">
+            <label for="data">Data</label>
+            <input type="date" id="data" name="data" value="{{ workout.data.strftime('%Y-%m-%d') }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="tipo">Tipo de Treino</label>
+            <select id="tipo" name="tipo" onchange="toggleFields()" required>
+                <option value="exercicio" {% if workout.tipo == 'exercicio' %}selected{% endif %}>Exercício</option>
+                <option value="corrida" {% if workout.tipo == 'corrida' %}selected{% endif %}>Corrida (Esteira)</option>
+            </select>
+        </div>
+        
+        <div id="exercicio-fields" class="{{ '' if workout.tipo == 'exercicio' else 'hidden' }}">
+            <div class="form-group">
+                <label for="nome_exercicio">Nome do Exercício</label>
+                <input type="text" id="nome_exercicio" name="nome_exercicio" value="{{ workout.nome_exercicio or '' }}">
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <label>
+                    <input type="checkbox" id="realizado" name="realizado" value="1" {% if workout.realizado %}checked{% endif %}>
+                    Realizado
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label for="num_series">Número de Séries</label>
+                <select id="num_series" name="num_series" onchange="generateSeriesFields()">
+                    {% for i in range(1, 11) %}
+                    <option value="{{ i }}" {% if workout.series|length == i %}selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div id="series-container"></div>
+        </div>
+        
+        <div id="corrida-fields" class="{{ '' if workout.tipo == 'corrida' else 'hidden' }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="duracao">Duração (minutos)</label>
+                    <input type="number" id="duracao" name="duracao" step="0.1" value="{{ workout.duracao_minutos or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="distancia">Distância (km)</label>
+                    <input type="number" id="distancia" name="distancia" step="0.01" value="{{ workout.distancia_km or '' }}">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="calorias">Calorias</label>
+                    <input type="number" id="calorias" name="calorias" value="{{ workout.calorias or '' }}">
+                </div>
+                <div class="form-group">
+                    <label for="velocidade">Velocidade (km/h)</label>
+                    <input type="number" id="velocidade" name="velocidade" step="0.1" value="{{ workout.velocidade_kmh or '' }}">
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <a href="{{ url_for('historico') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+<script>
+function toggleFields() {
+    const tipo = document.getElementById('tipo').value;
+    document.getElementById('exercicio-fields').classList.toggle('hidden', tipo !== 'exercicio');
+    document.getElementById('corrida-fields').classList.toggle('hidden', tipo !== 'corrida');
+}
+function generateSeriesFields() {
+    const numSeries = parseInt(document.getElementById('num_series').value);
+    const container = document.getElementById('series-container');
+    container.innerHTML = '';
+    
+    const existingSeries = {{ series_dict|tojson }};
+    
+    for (let i = 1; i <= numSeries; i++) {
+        const serie = existingSeries.find(s => s.serie_numero === i);
+        const reps = serie ? serie.repeticoes : '';
+        const peso = serie ? serie.peso : '';
+        
+        container.innerHTML += `
+            <div class="serie-fields">
+                <div class="serie-header">Série ${i}</div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reps_serie_${i}">Repetições</label>
+                        <input type="number" id="reps_serie_${i}" name="reps_serie_${i}" value="${reps}">
+                    </div>
+                    <div class="form-group">
+                        <label for="peso_serie_${i}">Peso (kg)</label>
+                        <input type="number" id="peso_serie_${i}" name="peso_serie_${i}" step="0.5" value="${peso}">
+                    </div>
+                </div>
+            </div>`;
+    }
+}
+document.addEventListener('DOMContentLoaded', generateSeriesFields);
+</script>
+<style>
+.serie-fields { background: var(--light); padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem; }
+.serie-header { font-weight: 600; margin-bottom: 0.75rem; color: var(--primary); }
+</style>
+{% endblock %}

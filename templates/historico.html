@@ -68,7 +68,8 @@
                     {% endif %}
                 </td>
                 <td>
-                    <a href="{{ url_for('excluir', id=w.id) }}" class="btn-link danger" onclick="return confirm('Excluir registro?')">Excluir</a>
+                <a href="{{ url_for('editar', id=w.id) }}" class="btn-link">Editar</a> |
+                <a href="{{ url_for('excluir', id=w.id) }}" class="btn-link danger" onclick="return confirm('Excluir registro?')">Excluir</a>
                 </td>
             </tr>
             {% endfor %}
