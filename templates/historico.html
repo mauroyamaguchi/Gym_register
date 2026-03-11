@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="historico-page">
+    <h2>Histórico de Treinos</h2>
+    
+    <form method="GET" class="filter-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="data_inicio">Data Início</label>
+                <input type="date" id="data_inicio" name="data_inicio" value="{{ request.args.get('data_inicio', '') }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="data_fim">Data Fim</label>
+                <input type="date" id="data_fim" name="data_fim" value="{{ request.args.get('data_fim', '') }}">
+            </div>
+            
+            <div class="form-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn btn-primary">Filtrar</button>
+            </div>
+        </div>
+    </form>
+    
+    {% if workouts %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Exercício</th>
+                <th>Séries</th>
+                <th>Corrida</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for w in workouts %}
+            <tr>
+                <td>{{ w.data.strftime('%d/%m/%Y') }}</td>
+                <td>
+                    {% if w.tipo == 'exercicio' %}🏋️{% else %}🏃{% endif %}
+                </td>
+                <td>
+                    {% if w.tipo == 'exercicio' %}
+                        {{ w.nome_exercicio or '-' }}
+                    {% else %}
+                        Esteira
+                    {% endif %}
+                </td>
+                <td>
+                    {% if w.tipo == 'exercicio' and w.series %}
+                        {% for s in w.series %}
+                            <div>S{{ s.serie_numero }}: {{ s.repeticoes }} × {{ s.peso }}kg</div>
+                        {% endfor %}
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if w.tipo == 'corrida' %}
+                        {{ w.duracao_minutos }}min<br>
+                        {{ w.distancia_km }}km<br>
+                        {{ w.calorias }}kcal | {{ w.velocidade_kmh }}km/h
+                    {% else %}
+                        -
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('excluir', id=w.id) }}" class="btn-link danger" onclick="return confirm('Excluir registro?')">Excluir</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-state">Nenhum registro encontrado.</p>
+    {% endif %}
+    
+    <div class="actions">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Voltar</a>
+    </div>
+</div>
+{% endblock %}

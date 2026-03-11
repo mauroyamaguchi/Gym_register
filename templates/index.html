@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+    <h2>Dashboard</h2>
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-number">{{ total_exercicios }}</span>
+            <span class="stat-label">Exercícios Realizados</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-number">{{ total_corridas }}</span>
+            <span class="stat-label">Corridas na Semana</span>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>Últimos Registros</h3>
+        {% if ultimos %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Tipo</th>
+                    <th>Detalhes</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in ultimos %}
+                <tr>
+                    <td>{{ w.data.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        {% if w.tipo == 'exercicio' %}🏋️ Exercício{% else %}🏃 Corrida{% endif %}
+                    </td>
+                    <td>
+                        {% if w.tipo == 'exercicio' %}
+                            <strong>{{ w.nome_exercicio }}</strong><br>
+                            {% if w.series %}
+                                {% for s in w.series %}
+                                    <span class="serie-detail">Série {{ s.serie_numero }}: {{ s.repeticoes }} reps × {{ s.peso }}kg</span><br>
+                                {% endfor %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        {% else %}
+                            {{ w.duracao_minutos }}min | {{ w.distancia_km }}km | {{ w.calorias }}kcal
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if w.tipo == 'exercicio' %}
+                            <span class="badge {{ 'success' if w.realizado else 'danger' }}">
+                                {{ 'Realizado' if w.realizado else 'Não realizado' }}
+                            </span>
+                        {% else %}
+                            <span class="badge success">Concluído</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="empty-state">Nenhum registro ainda. <a href="{{ url_for('novo_treino') }}">Comece agora!</a></p>
+        {% endif %}
+    </div>
+    
+    <div class="actions">
+        <a href="{{ url_for('novo_treino') }}" class="btn btn-primary">+ Novo Treino</a>
+        <a href="{{ url_for('historico') }}" class="btn btn-secondary">Ver Histórico Completo</a>
+    </div>
+</div>
+
+<style>
+.serie-detail {
+    font-size: 0.85rem;
+    color: var(--gray);
+}
+</style>
+{% endblock %}

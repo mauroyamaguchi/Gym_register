@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-page">
+    <h2>Novo Treino</h2>
+    
+    <form method="POST" class="workout-form">
+        <div class="form-group">
+            <label for="data">Data</label>
+            <input type="date" id="data" name="data" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="tipo">Tipo de Treino</label>
+            <select id="tipo" name="tipo" onchange="toggleFields()" required>
+                <option value="">Selecione...</option>
+                <option value="exercicio">Exercício</option>
+                <option value="corrida">Corrida (Esteira)</option>
+            </select>
+        </div>
+        
+        <div id="exercicio-fields" class="hidden">
+            <div class="form-group">
+                <label for="nome_exercicio">Nome do Exercício</label>
+                <input type="text" id="nome_exercicio" name="nome_exercicio" placeholder="Ex: Supino, Agachamento...">
+            </div>
+            
+            <div class="form-group checkbox-group">
+                <label>
+                    <input type="checkbox" id="realizado" name="realizado" value="1">
+                    Realizado
+                </label>
+            </div>
+            
+            <div class="form-group">
+                <label for="num_series">Número de Séries</label>
+                <select id="num_series" name="num_series" onchange="generateSeriesFields()">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                </select>
+            </div>
+            
+            <div id="series-container"></div>
+        </div>
+        
+        <div id="corrida-fields" class="hidden">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="duracao">Duração (minutos)</label>
+                    <input type="number" id="duracao" name="duracao" step="0.1" min="0" placeholder="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="distancia">Distância (km)</label>
+                    <input type="number" id="distancia" name="distancia" step="0.01" min="0" placeholder="0">
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="calorias">Calorias Queimadas</label>
+                    <input type="number" id="calorias" name="calorias" min="0" placeholder="0">
+                </div>
+                
+                <div class="form-group">
+                    <label for="velocidade">Velocidade Média (km/h)</label>
+                    <input type="number" id="velocidade" name="velocidade" step="0.1" min="0" placeholder="0">
+                </div>
+            </div>
+        </div>
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Salvar</button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleFields() {
+    const tipo = document.getElementById('tipo').value;
+    const exercicioFields = document.getElementById('exercicio-fields');
+    const corridaFields = document.getElementById('corrida-fields');
+    
+    if (tipo === 'exercicio') {
+        exercicioFields.classList.remove('hidden');
+        corridaFields.classList.add('hidden');
+    } else if (tipo === 'corrida') {
+        exercicioFields.classList.add('hidden');
+        corridaFields.classList.remove('hidden');
+    } else {
+        exercicioFields.classList.add('hidden');
+        corridaFields.classList.add('hidden');
+    }
+}
+
+function generateSeriesFields() {
+    const numSeries = parseInt(document.getElementById('num_series').value);
+    const container = document.getElementById('series-container');
+    container.innerHTML = '';
+    
+    for (let i = 1; i <= numSeries; i++) {
+        const serieDiv = document.createElement('div');
+        serieDiv.className = 'serie-fields';
+        serieDiv.innerHTML = `
+            <div class="serie-header">Série ${i}</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="reps_serie_${i}">Repetições</label>
+                    <input type="number" id="reps_serie_${i}" name="reps_serie_${i}" min="0" placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="peso_serie_${i}">Peso (kg)</label>
+                    <input type="number" id="peso_serie_${i}" name="peso_serie_${i}" step="0.5" min="0" placeholder="0">
+                </div>
+            </div>
+        `;
+        container.appendChild(serieDiv);
+    }
+}
+
+document.getElementById('data').valueAsDate = new Date();
+generateSeriesFields();
+</script>
+
+<style>
+.serie-fields {
+    background: var(--light);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.serie-header {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--primary);
+}
+</style>
+{% endblock %}
